@@ -1,11 +1,33 @@
-# Python
-backend/venv/
-backend/__pycache__/
-backend/*.pyc
-.env
-
-# Node
+# Dependencies
+node_modules/
 frontend/node_modules/
+backend/node_modules/
+
+# Build output
+dist/
+frontend/dist/
+backend/dist/
+
+# Angular cache
+frontend/.angular/
+
+# Environment variables
+.env
+.env.*
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
 
 # VS Code
 .vscode/
+
+# Claude Code
+.claude/
+
+# TypeScript
+*.tsbuildinfo

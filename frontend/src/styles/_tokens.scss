@@ -1,0 +1,38 @@
+:root {
+  // Backgrounds
+  --bg-primary: #0a0a0f;
+  --bg-surface: #111118;
+  --bg-elevated: #1a1a26;
+  --bg-hover: #1e1e2e;
+
+  // Borders
+  --border-subtle: #1e1e2e;
+  --border-active: #2e2e4e;
+
+  // Accent
+  --accent: #7c6cfa;
+  --accent-glow: rgba(124, 108, 250, 0.15);
+  --accent-cyan: #00d4ff;
+  --accent-success: #22c55e;
+  --accent-warning: #f59e0b;
+  --accent-error: #ef4444;
+
+  // Text
+  --text-primary: #f0f0ff;
+  --text-secondary: #8888aa;
+  --text-tertiary: #4a4a6a;
+
+  // Sidebar
+  --sidebar-width: 240px;
+  --sidebar-collapsed: 64px;
+  --header-height: 56px;
+
+  // Radius
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  // Transitions
+  --transition: 150ms ease-out;
+  --transition-slow: 250ms ease-out;
+}

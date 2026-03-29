@@ -1,0 +1,13 @@
+<div class="shell">
+  <!-- Sidebar is outside the router-outlet — it NEVER re-renders on navigation -->
+  <app-sidebar />
+
+  <div class="shell-main">
+    <app-header />
+
+    <main class="shell-content">
+      <!-- Only this outlet swaps when navigating between app pages -->
+      <router-outlet />
+    </main>
+  </div>
+</div>

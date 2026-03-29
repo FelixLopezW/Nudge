@@ -1,0 +1,151 @@
+<aside class="sidebar" [class.collapsed]="collapsed()">
+
+  <div class="sidebar-top">
+    <a class="wordmark" routerLink="/app/dashboard">
+      <span class="logo-mark">F</span>
+      @if (!collapsed()) {
+        <span class="logo-text">formself</span>
+      }
+    </a>
+    <button class="collapse-btn" (click)="toggleCollapse()" [title]="collapsed() ? 'Expand' : 'Collapse'">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+        @if (collapsed()) {
+          <path d="M6 4l4 4-4 4"/>
+        } @else {
+          <path d="M10 4L6 8l4 4"/>
+        }
+      </svg>
+    </button>
+  </div>
+
+  <nav class="sidebar-nav">
+
+    <div class="nav-section">
+      @if (!collapsed()) {
+        <span class="nav-label">Workspace</span>
+      }
+      @for (item of workspace; track item.route) {
+        <a class="nav-item"
+           [routerLink]="item.route"
+           routerLinkActive="active"
+           [title]="collapsed() ? item.label : ''">
+          <span class="nav-icon">
+            <ng-container [ngTemplateOutlet]="iconTpl" [ngTemplateOutletContext]="{ icon: item.icon }" />
+          </span>
+          @if (!collapsed()) {
+            <span class="nav-item-label">{{ item.label }}</span>
+          }
+        </a>
+      }
+    </div>
+
+    <div class="nav-section">
+      @if (!collapsed()) {
+        <span class="nav-label">Agents</span>
+      }
+      @for (item of agents; track item.route) {
+        <a class="nav-item"
+           [routerLink]="item.route"
+           routerLinkActive="active"
+           [title]="collapsed() ? item.label : ''">
+          <span class="nav-icon">
+            <ng-container [ngTemplateOutlet]="iconTpl" [ngTemplateOutletContext]="{ icon: item.icon }" />
+          </span>
+          @if (!collapsed()) {
+            <span class="nav-item-label">{{ item.label }}</span>
+            <span class="status-pip" [class]="getAgentStatus(item.agentKey)"></span>
+          }
+        </a>
+      }
+    </div>
+
+    <div class="nav-section">
+      @if (!collapsed()) {
+        <span class="nav-label">Account</span>
+      }
+      @for (item of account; track item.route) {
+        <a class="nav-item"
+           [routerLink]="item.route"
+           routerLinkActive="active"
+           [title]="collapsed() ? item.label : ''">
+          <span class="nav-icon">
+            <ng-container [ngTemplateOutlet]="iconTpl" [ngTemplateOutletContext]="{ icon: item.icon }" />
+          </span>
+          @if (!collapsed()) {
+            <span class="nav-item-label">{{ item.label }}</span>
+          }
+        </a>
+      }
+    </div>
+
+  </nav>
+
+  <div class="sidebar-footer">
+    @if (!collapsed()) {
+      <div class="usage">
+        <div class="usage-label">
+          <span>Usage</span>
+          <span class="mono">0 / 50</span>
+        </div>
+        <div class="usage-bar">
+          <div class="usage-fill" style="width: 0%"></div>
+        </div>
+      </div>
+    }
+    <div class="avatar-row">
+      <div class="avatar">M</div>
+      @if (!collapsed()) {
+        <div class="avatar-info">
+          <span class="avatar-name">Marco</span>
+          <span class="avatar-plan">Free plan</span>
+        </div>
+      }
+    </div>
+  </div>
+
+</aside>
+
+<!-- Icon templates -->
+<ng-template #iconTpl let-icon="icon">
+  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    @switch (icon) {
+      @case ('dashboard') {
+        <rect x="3" y="3" width="6" height="6" rx="1"/>
+        <rect x="11" y="3" width="6" height="6" rx="1"/>
+        <rect x="3" y="11" width="6" height="6" rx="1"/>
+        <rect x="11" y="11" width="6" height="6" rx="1"/>
+      }
+      @case ('projects') {
+        <path d="M3 6a1 1 0 011-1h4l2 2h6a1 1 0 011 1v8a1 1 0 01-1 1H4a1 1 0 01-1-1V6z"/>
+      }
+      @case ('profiler') {
+        <circle cx="10" cy="7" r="3"/>
+        <path d="M4 17c0-3.314 2.686-6 6-6s6 2.686 6 6"/>
+      }
+      @case ('editor') {
+        <rect x="2" y="4" width="16" height="12" rx="2"/>
+        <path d="M8 10l2 2 4-4"/>
+      }
+      @case ('thumbnails') {
+        <rect x="2" y="4" width="16" height="12" rx="2"/>
+        <circle cx="7" cy="9" r="1.5"/>
+        <path d="M2 14l4-4 3 3 3-3 6 6"/>
+      }
+      @case ('titles') {
+        <path d="M4 6h12M4 10h8M4 14h6"/>
+      }
+      @case ('growth') {
+        <path d="M3 17l4-5 4 2 6-8"/>
+        <circle cx="17" cy="6" r="1.5" fill="currentColor" stroke="none"/>
+      }
+      @case ('shorts') {
+        <rect x="6" y="2" width="8" height="16" rx="2"/>
+        <path d="M8.5 9l3 1.5-3 1.5V9z" fill="currentColor" stroke="none"/>
+      }
+      @case ('settings') {
+        <circle cx="10" cy="10" r="2.5"/>
+        <path d="M10 3v1.5M10 15.5V17M3 10h1.5M15.5 10H17M5.05 5.05l1.06 1.06M13.89 13.89l1.06 1.06M5.05 14.95l1.06-1.06M13.89 6.11l1.06-1.06"/>
+      }
+    }
+  </svg>
+</ng-template>
