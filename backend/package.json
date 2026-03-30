@@ -10,6 +10,10 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.30.0",
+    "@azure/storage-blob": "^12.31.0",
+    "@types/cors": "^2.8.19",
+    "assemblyai": "^4.29.0",
+    "cors": "^2.8.6",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
     "firebase-admin": "^13.7.0"

@@ -1,0 +1,196 @@
+<div class="page">
+
+  <!-- Agent Header -->
+  <div class="agent-header">
+    <div class="agent-header-left">
+      <div class="agent-icon">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="10" cy="7" r="3"/>
+          <path d="M4 17c0-3.314 2.686-6 6-6s6 2.686 6 6"/>
+        </svg>
+      </div>
+      <div>
+        <div class="agent-eyebrow">Agent 01</div>
+        <h1>Personality Profiler</h1>
+      </div>
+    </div>
+    <div class="agent-header-right">
+      @if (dna()) {
+        <button class="btn-ghost" (click)="reset()">← New analysis</button>
+      }
+      <span class="status-badge" [class.running]="loading()">
+        <span class="status-dot"></span>
+        {{ loading() ? 'Running' : 'Idle' }}
+      </span>
+    </div>
+  </div>
+
+  <p class="agent-description">
+    Analyze your footage transcript to build a persistent creator DNA profile.
+    Every other agent references this profile to match your unique voice and style.
+  </p>
+
+  <div class="layout">
+
+    <!-- Input Panel -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Input</span>
+        <div class="tabs">
+          <button class="tab" [class.active]="activeTab() === 'transcript'" (click)="activeTab.set('transcript')">Transcript</button>
+          <button class="tab" [class.active]="activeTab() === 'upload'" (click)="activeTab.set('upload')">Video upload</button>
+        </div>
+      </div>
+
+      @if (activeTab() === 'transcript') {
+        <div class="input-section">
+          <textarea
+            [value]="transcript()"
+            (input)="transcript.set($any($event.target).value)"
+            placeholder="Paste your video transcript here...&#10;&#10;e.g. 'okay chat so I just died to the same mob three times, im so bad at this game lol, anyway lets keep exploring the dungeon'"
+            rows="12"
+          ></textarea>
+          <div class="input-footer">
+            <span class="char-count">{{ transcript().length }} characters</span>
+            <button
+              class="btn-primary"
+              (click)="analyze()"
+              [disabled]="loading() || !transcript().trim()">
+              @if (loading()) {
+                <span class="spinner"></span> Analyzing...
+              } @else {
+                Build Creator DNA →
+              }
+            </button>
+          </div>
+        </div>
+      }
+
+      @if (activeTab() === 'upload') {
+        @if (!uploadedFile()) {
+          <label
+            class="upload-zone"
+            [class.drag-over]="dragOver()"
+            (dragover)="onDragOver($event)"
+            (dragleave)="onDragLeave()"
+            (drop)="onDrop($event)">
+            <input type="file" accept="video/*" (change)="onFileSelected($event)" hidden />
+            <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2">
+              <rect x="4" y="8" width="32" height="24" rx="3"/>
+              <path d="M20 24v-8M16 20l4-4 4 4"/>
+            </svg>
+            @if (uploadProgress() === null) {
+              <p class="upload-title">Drop your video here</p>
+              <p class="upload-sub">or click to browse — MP4, MOV, WebM supported</p>
+              <span class="upload-badge">Stored on Azure</span>
+            } @else {
+              <p class="upload-title">Uploading...</p>
+              <div class="progress-bar">
+                <div class="progress-fill" [style.width.%]="uploadProgress()"></div>
+              </div>
+              <p class="upload-sub">{{ uploadProgress() }}%</p>
+            }
+          </label>
+        } @else {
+          <div class="upload-success">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" width="20" height="20">
+              <circle cx="10" cy="10" r="8"/>
+              <path d="M6.5 10l2.5 2.5 4.5-4.5"/>
+            </svg>
+            <div>
+              <p class="upload-filename">{{ uploadedFile()!.name }}</p>
+              <p class="upload-stored">Stored on Azure Blob Storage</p>
+            </div>
+            <button class="btn-ghost" (click)="uploadedFile.set(null); uploadProgress.set(null)">Remove</button>
+          </div>
+        }
+      }
+
+      @if (error()) {
+        <div class="error-banner">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" width="14" height="14">
+            <circle cx="8" cy="8" r="6"/>
+            <path d="M8 5v3M8 10.5v.5"/>
+          </svg>
+          {{ error() }}
+        </div>
+      }
+    </div>
+
+    <!-- Results Panel -->
+    <div class="panel results-panel">
+      <div class="panel-header">
+        <span class="panel-title">Creator DNA</span>
+        @if (dna()) {
+          <span class="result-badge">Profile generated</span>
+        }
+      </div>
+
+      @if (!dna() && !loading()) {
+        <div class="empty-state">
+          <div class="empty-rings">
+            <div class="ring ring-1"></div>
+            <div class="ring ring-2"></div>
+            <div class="ring ring-3"></div>
+            <span class="ring-label">DNA</span>
+          </div>
+          <p>Run an analysis to generate your creator profile.</p>
+          <span class="empty-hint">The profile is used by every other agent to match your style.</span>
+        </div>
+      }
+
+      @if (loading()) {
+        <div class="empty-state">
+          <div class="empty-rings loading">
+            <div class="ring ring-1"></div>
+            <div class="ring ring-2"></div>
+            <div class="ring ring-3"></div>
+            <span class="ring-label">...</span>
+          </div>
+          <p>Building your creator profile...</p>
+          <span class="empty-hint">Claude is analyzing your voice patterns and style.</span>
+        </div>
+      }
+
+      @if (dna(); as profile) {
+        <div class="dna-profile animate-fade-in">
+
+          <div class="creator-type-hero">
+            <span class="creator-type-label">Creator type</span>
+            <span class="creator-type-value">{{ profile.creatorType }}</span>
+          </div>
+
+          <div class="dna-stats">
+            <div class="stat">
+              <span class="stat-key">Humor style</span>
+              <span class="stat-value">{{ profile.humorStyle }}</span>
+            </div>
+            <div class="stat">
+              <span class="stat-key">Pacing</span>
+              <span class="stat-value">{{ profile.pacePreference }}</span>
+            </div>
+          </div>
+
+          <div class="voice-section">
+            <span class="stat-key">Voice patterns</span>
+            <div class="chips">
+              @for (pattern of profile.voicePatterns; track pattern) {
+                <span class="chip">{{ pattern }}</span>
+              }
+            </div>
+          </div>
+
+          <div class="dna-footer">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" width="12" height="12">
+              <circle cx="8" cy="8" r="6"/>
+              <path d="M8 5v3l2 2"/>
+            </svg>
+            This profile is referenced by all 5 other agents
+          </div>
+
+        </div>
+      }
+    </div>
+
+  </div>
+</div>

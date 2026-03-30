@@ -164,4 +164,30 @@ That's a real AI agent reading creator behavior from raw text and classifying it
 
 ---
 
+---
+
+### Session 3 — Google Auth, Azure Storage, AssemblyAI Transcription Pipeline
+
+**What I did:**
+- Integrated Firebase Auth with Google sign-in on the frontend
+- Built JWT verification middleware on the Express backend — all protected routes now require a valid Firebase token
+- Added an Angular HTTP interceptor that automatically attaches the Firebase JWT to every backend request — no manual token handling in components
+- Built the full Personality Profiler UI: agent header with live status badge, transcript input with character counter, drag-and-drop video upload zone, animated DNA rings loading state, full Creator DNA results card
+- Set up Azure Blob Storage (`formselfmedia`) for video file storage
+- Built a SAS URL endpoint on the backend — the frontend gets a short-lived signed URL and uploads video directly to Azure, bypassing our Express server entirely
+- Integrated AssemblyAI for speech-to-text transcription
+- Built the full automated pipeline: upload video → Azure stores it → AssemblyAI transcribes it → Claude analyzes transcript → Creator DNA returned
+- Switched from single PUT uploads to chunked block uploads (4MB chunks) to handle large video files beyond Azure's 256MB single-request limit
+
+**What I learned:**
+- **CORS (Cross-Origin Resource Sharing):** Browsers block requests between different origins (ports count — `localhost:4200` and `localhost:3000` are different origins) unless the server explicitly allows it. Added `cors` middleware to Express to allow the Angular dev server. Azure Blob Storage also needs its own CORS rule since the browser uploads directly to it.
+- **SAS (Shared Access Signature) URLs:** Azure's way of granting temporary, scoped access to a storage resource without exposing the account key. The backend generates a SAS URL with write-only permission that expires in 60 minutes. The frontend uses it to PUT directly to Azure — our server never handles video bytes.
+- **Why chunked uploads:** Azure Blob Storage has a 256MB limit for single PUT requests. For larger files, you use the block blob API: upload the file in chunks (we use 4MB blocks), then send a final "commit" request with an XML list of all block IDs telling Azure to assemble them into one blob.
+- **HTTP interceptors in Angular:** A functional interceptor (`HttpInterceptorFn`) sits between your app and every outgoing HTTP request. Instead of manually adding `Authorization: Bearer token` in every service, the interceptor does it automatically for all requests to our backend. Registered once in `app.config.ts` with `withInterceptors([authInterceptor])`.
+- **JWT (JSON Web Token):** Firebase issues a cryptographically signed token when a user signs in. It contains the user's ID, email, and expiry time. The backend verifies the signature using Firebase Admin SDK — without calling Firebase on every request. Think of it as a tamper-proof ID badge that auto-refreshes every hour.
+- **CSS rings animation:** Three `position: absolute` divs at different sizes (`72px`, `50px`, `30px`) centered with flexbox on the parent. Each gets `border-radius: 50%` to become a circle. When loading, each ring spins at a different speed and alternating direction using `@keyframes` and `animation-duration` — no library, just CSS.
+- **XHR vs HttpClient for uploads:** Angular's `HttpClient` doesn't expose upload progress events. Had to use the native browser `XMLHttpRequest` API for the single-PUT approach, then switched to `fetch()` for chunked uploads since it's cleaner with `async/await`.
+
+---
+
 *More sessions to be added as the project grows.*
